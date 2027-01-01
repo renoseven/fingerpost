@@ -1,0 +1,55 @@
+name: Check and test code
+description: Run native Rust checks and tests for each feature combination.
+
+inputs:
+  os:
+    description: Runner image label to keep builds for different OS versions separate
+    required: true
+  target:
+    description: Expected Rust host triple
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Verify Rust host
+      shell: bash
+      env:
+        EXPECTED_HOST: ${{ inputs.target }}
+      run: .github/ci/check-host.sh "$EXPECTED_HOST"
+    - name: Cache Rust dependencies and builds
+      uses: Swatinem/rust-cache@v2
+      with:
+        shared-key: lint-test-${{ inputs.os }}-${{ inputs.target }}
+    - name: Run Clippy (default features)
+      shell: bash
+      run: cargo clippy --locked --all-targets -- -D warnings
+    - name: Run Clippy (CLI only)
+      shell: bash
+      run: cargo clippy --locked --no-default-features --features cli --all-targets -- -D warnings
+    - name: Run Clippy (MCP only)
+      shell: bash
+      run: cargo clippy --locked --no-default-features --features mcp --all-targets -- -D warnings
+    - name: Run Clippy (no default features)
+      shell: bash
+      run: cargo clippy --locked --no-default-features --all-targets -- -D warnings
+    - name: Check API documentation
+      shell: bash
+      env:
+        RUSTDOCFLAGS: -D warnings
+      run: cargo doc --locked --no-deps
+    - name: Run tests (default features)
+      shell: bash
+      run: cargo test --locked
+    - name: Run tests (CLI only)
+      shell: bash
+      run: cargo test --locked --no-default-features --features cli
+    - name: Run tests (MCP only)
+      shell: bash
+      run: cargo test --locked --no-default-features --features mcp
+    - name: Run tests (no default features)
+      shell: bash
+      run: cargo test --locked --no-default-features
+    - name: Verify test snapshots
+      shell: bash
+      run: git diff --exit-code -- tests/expected

@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: fingerpost
+Upstream-Contact: renoseven <renoseven@foxmail.com>
+Source: https://github.com/renoseven/fingerpost
+
+Files: *
+Copyright: 2027 renoseven <renoseven@foxmail.com>
+License: MIT or Apache-2.0
+Comment: License notices for the statically linked crates follow.

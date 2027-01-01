@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hostArchitectures makes the Installer refuse Intel Macs, which cannot run
+     the arm64 executables. -->
+<installer-gui-script minSpecVersion="2">
+  <title>fingerpost</title>
+  <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
+  <choices-outline>
+    <line choice="default"/>
+  </choices-outline>
+  <choice id="default">
+    <pkg-ref id="com.github.renoseven.fingerpost"/>
+  </choice>
+  <pkg-ref id="com.github.renoseven.fingerpost">fingerpost.pkg</pkg-ref>
+</installer-gui-script>

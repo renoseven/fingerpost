@@ -1,0 +1,230 @@
+name: Build and release
+run-name: Build and ${{ github.event_name == 'push' && 'publish' || 'verify' }} packages · ${{ github.ref_name }}
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release-info:
+    name: Validate release version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.info.outputs.version }}
+      prerelease: ${{ steps.info.outputs.prerelease }}
+    steps:
+      - &checkout
+        name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - &install-rust
+        name: Install Rust 1.89
+        uses: dtolnay/rust-toolchain@1.89
+      - name: Read version and check tag
+        id: info
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: .github/release/release-info.sh "$TAG" >> "$GITHUB_OUTPUT"
+
+  check-repository:
+    name: Check repository
+    needs: release-info
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - name: Check repository
+        uses: ./.github/actions/check-repository
+
+  build-source-archive:
+    name: Build source archive
+    needs: release-info
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.release-info.outputs.version }}
+      SOURCE_ARCHIVE: target/packages/fingerpost-${{ needs.release-info.outputs.version }}.tar.gz
+    steps:
+      - *checkout
+      - *install-rust
+      - name: Package source and dependencies
+        run: .github/release/build-source-archive.sh "$VERSION" target/packages
+      - name: Verify offline source build
+        run: .github/release/verify-archive.sh "$VERSION" "$SOURCE_ARCHIVE"
+      - name: Upload source archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: source
+          path: ${{ env.SOURCE_ARCHIVE }}
+          compression-level: 0
+          if-no-files-found: error
+
+  check-and-test-code:
+    name: Check and test code (${{ matrix.target }})
+    needs: release-info
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy: &platforms
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            ext: .deb
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            ext: .deb
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            ext: .pkg
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: .msi
+    steps:
+      - *checkout
+      - name: Install Rust 1.89 and Clippy
+        uses: dtolnay/rust-toolchain@1.89
+        with:
+          components: clippy
+      - name: Check and test code
+        uses: ./.github/actions/check-and-test-code
+        with:
+          os: ${{ matrix.os }}
+          target: ${{ matrix.target }}
+
+  build-packages:
+    name: Build packages (${{ matrix.target }})
+    needs: release-info
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy: *platforms
+    env:
+      TARGET: ${{ matrix.target }}
+      VERSION: ${{ needs.release-info.outputs.version }}
+    steps:
+      - *checkout
+      - *install-rust
+      - name: Verify Rust host
+        shell: bash
+        run: .github/ci/check-host.sh "$TARGET"
+      - name: Cache release dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-${{ matrix.os }}-${{ matrix.target }}
+      - name: Set binary package paths
+        shell: bash
+        env:
+          EXT: ${{ matrix.ext }}
+        run: |
+          base="target/packages/fingerpost-$VERSION-$TARGET"
+          {
+            echo "ARCHIVE=$base.zip"
+            echo "INSTALLER=$base$EXT"
+          } >> "$GITHUB_ENV"
+      - name: Build release binaries
+        run: cargo build --locked --release --target-dir target
+      - name: Build ZIP and ${{ matrix.ext }}
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          .github/release/build-zip.sh "$VERSION" "$TARGET" target/packages
+          .github/release/build-installer.sh "$VERSION" "$TARGET" target/packages
+      - name: Verify ZIP and ${{ matrix.ext }}
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          .github/release/verify-archive.sh "$VERSION" "$ARCHIVE"
+          .github/release/verify-installer.sh "$VERSION" "$INSTALLER"
+      - name: Build ZIP and MSI
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.github/release/build-windows-packages.ps1 -Version $env:VERSION -Archive $env:ARCHIVE -Installer $env:INSTALLER
+      - name: Verify ZIP and MSI
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.github/release/verify-windows-packages.ps1 -Version $env:VERSION -Archive $env:ARCHIVE -Installer $env:INSTALLER
+      - name: Upload ZIP and installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: binaries-${{ env.TARGET }}
+          path: |
+            ${{ env.ARCHIVE }}
+            ${{ env.INSTALLER }}
+          compression-level: 0
+          if-no-files-found: error
+
+  # Only one of these jobs runs. Manual verification never needs write access.
+  verify:
+    name: Verify release packages
+    needs: &packages
+      - release-info
+      - check-repository
+      - build-source-archive
+      - check-and-test-code
+      - build-packages
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - &download-packages
+        name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+          digest-mismatch: error
+      - &generate-checksums
+        name: Generate SHA-256 checksums
+        working-directory: packages
+        run: sha256sum -- *.tar.gz *.zip *.deb *.pkg *.msi > SHA256SUMS
+      - &upload-checksums
+        name: Upload checksums
+        uses: actions/upload-artifact@v7
+        with:
+          name: checksums
+          path: packages/SHA256SUMS
+          if-no-files-found: error
+      - &verify-checksums
+        name: Verify SHA-256 checksums
+        working-directory: packages
+        run: sha256sum --check --strict SHA256SUMS
+
+  publish:
+    name: Publish GitHub release
+    needs: *packages
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - *download-packages
+      - *generate-checksums
+      - *upload-checksums
+      - *verify-checksums
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          prerelease: ${{ needs.release-info.outputs.prerelease }}
+          files: |
+            packages/*.tar.gz
+            packages/*.zip
+            packages/*.deb
+            packages/*.pkg
+            packages/*.msi
+            packages/SHA256SUMS
+          fail_on_unmatched_files: true

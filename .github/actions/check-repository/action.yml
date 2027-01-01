@@ -1,0 +1,22 @@
+name: Check repository
+description: Lint workflows and scripts, check formatting, and audit dependencies.
+
+runs:
+  using: composite
+  steps:
+    - name: Lint workflows and scripts
+      shell: bash
+      run: .github/ci/lint-workflows.sh
+    - name: Install Rust 1.89
+      uses: dtolnay/rust-toolchain@1.89
+      with:
+        components: rustfmt
+    - name: Check formatting
+      shell: bash
+      run: cargo fmt --check
+    - name: Cache Rust dependencies
+      uses: Swatinem/rust-cache@v2
+      with:
+        cache-targets: false
+    - name: Audit dependencies
+      uses: ./.github/actions/audit-deps

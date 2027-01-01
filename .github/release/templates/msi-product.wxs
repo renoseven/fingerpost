@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2027 renoseven <renoseven@foxmail.com> -->
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="fingerpost" Manufacturer="renoseven" Language="1033"
+           Version="$(var.ProductVersion)" UpgradeCode="6516D8D4-3820-4A14-A857-5801B71B3161">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+             InstallPrivileges="limited" />
+    <MediaTemplate EmbedCab="yes" />
+    <!-- An RC and its final release have the same numeric MSI version. -->
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of fingerpost is installed." />
+
+    <!-- Match whole entries, including the first entry of an expandable Path:
+         MSI's raw registry search prefixes REG_EXPAND_SZ values with #%. -->
+    <?define AppDir="[LocalAppDataFolder]Programs\fingerpost" ?>
+    <Property Id="USERPATH">
+      <RegistrySearch Id="ReadPath" Root="HKCU" Key="Environment" Name="Path" Type="raw" />
+    </Property>
+    <Property Id="OWNSPATH">
+      <RegistrySearch Id="ReadOwner" Root="HKCU" Key="Software\renoseven\fingerpost"
+                      Name="AddedPath" Type="raw" />
+    </Property>
+    <SetProperty Id="PathList" Value=";[USERPATH];" Before="CostFinalize" />
+    <SetProperty Id="PathEntry" Value=";$(var.AppDir);" Before="CostFinalize" />
+    <SetProperty Id="FirstExpandedEntry" Value=";#%$(var.AppDir);" Before="CostFinalize" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsDir" Name="Programs">
+          <Directory Id="InstallDir" Name="fingerpost">
+            <Component Id="Binaries" Guid="5ABE15E8-B802-4648-BA65-1F66250D4643">
+              <RegistryValue Root="HKCU" Key="Software\renoseven\fingerpost"
+                             Name="Version" Value="[ProductVersion]" Type="string" KeyPath="yes" />
+              <File Source="target\release\fingerpost.exe" />
+              <File Source="target\release\fingerpost-mcp.exe" />
+              <File Source="LICENSE-MIT" />
+              <File Source="LICENSE-APACHE" />
+              <File Source="THIRD-PARTY-LICENSES.md" />
+              <RemoveFolder Id="InstallDir" On="uninstall" />
+              <RemoveFolder Id="ProgramsDir" Directory="ProgramsDir" On="uninstall" />
+            </Component>
+            <Component Id="UserPath" Guid="07390B19-555B-40A8-B0F0-0D4A9BFA97B5">
+              <Condition><![CDATA[
+                OWNSPATH OR NOT (PathList ~>< PathEntry OR PathList ~<< FirstExpandedEntry)
+              ]]></Condition>
+              <RegistryValue Root="HKCU" Key="Software\renoseven\fingerpost"
+                             Name="AddedPath" Value="1" Type="integer" KeyPath="yes" />
+              <Environment Id="AppendPath" Name="Path" Action="set" Part="last"
+                           System="no" Value="$(var.AppDir)" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Title="fingerpost" Level="1">
+      <ComponentRef Id="Binaries" />
+      <ComponentRef Id="UserPath" />
+    </Feature>
+  </Product>
+</Wix>

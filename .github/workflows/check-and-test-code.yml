@@ -1,0 +1,62 @@
+name: Check and test code
+run-name: Check and test code · ${{ github.head_ref || github.ref_name }}
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A reusable workflow inherits the caller's github.workflow.
+  group: check-and-test-code-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check-repository:
+    name: Check repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check repository
+        uses: ./.github/actions/check-repository
+
+  check-and-test-code:
+    name: Check and test code (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: macos-latest
+            target: aarch64-apple-darwin
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Rust 1.89
+        uses: dtolnay/rust-toolchain@1.89
+        with:
+          components: clippy
+      - name: Check and test code
+        uses: ./.github/actions/check-and-test-code
+        with:
+          os: ${{ matrix.os }}
+          target: ${{ matrix.target }}
