@@ -1,0 +1,106 @@
+[package]
+name = "fingerpost"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+authors = ["renoseven <renoseven@foxmail.com>"]
+description = "CLI and MCP server for reading, searching, and editing long Markdown documents by section"
+readme = "README.md"
+repository = "https://github.com/renoseven/fingerpost"
+license = "MIT OR Apache-2.0"
+keywords = ["agent", "document", "markdown", "mcp", "text"]
+categories = ["command-line-utilities", "development-tools", "text-processing"]
+include = [
+    "/src/",
+    "/build.rs",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+    "/README.md",
+    "/THIRD-PARTY-LICENSES.md",
+]
+default-run = "fingerpost"
+
+[[bin]]
+name = "fingerpost"
+required-features = ["cli"]
+
+[[bin]]
+name = "fingerpost-mcp"
+required-features = ["mcp"]
+
+[features]
+default = ["cli", "mcp"]
+cli = ["dep:clap"]
+mcp = [
+    "dep:clap",
+    "dep:rmcp",
+    "dep:schemars",
+    "dep:serde",
+    "dep:tokio",
+]
+
+[dependencies]
+aho-corasick = "1.1.5"
+bitflags = "2.13.2"
+chardetng = "1.0.0"
+clap = { version = "4.6.10", features = ["derive", "env"], optional = true }
+encoding_rs = "0.8.44"
+memchr = "2.8.4"
+rayon = "1.12.0"
+regex = "1.13.2"
+regex-syntax = "0.8.12"
+schemars = { version = "1.2.3", optional = true }
+serde = { version = "1.0.230", features = ["derive"], optional = true }
+simdutf8 = "0.1.5"
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt"] }
+unicode-normalization = "0.1.25"
+xxhash-rust = { version = "0.8.21", features = ["xxh3"] }
+
+[dependencies.rmcp]
+version = "3.12.1"
+optional = true
+default-features = false
+features = ["macros", "server", "transport-io"]
+
+[dependencies.tokio]
+version = "1.54.1"
+optional = true
+default-features = false
+features = ["macros", "rt-multi-thread", "sync"]
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies.windows-sys]
+version = "0.101.0"
+features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO"]
+
+[dev-dependencies]
+proptest = "1.12.0"
+pulldown-cmark = { version = "0.13.6", default-features = false }
+
+[lints.rust]
+# An #[expect] may name a lint that the oldest supported Clippy does not have yet.
+unknown_lints = "allow"
+unnameable_types = "deny"
+unsafe_code = "deny"
+
+[lints.clippy]
+pedantic = "deny"
+dbg_macro = "deny"
+expect_used = "deny"
+mod_module_files = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+todo = "deny"
+undocumented_unsafe_blocks = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true
