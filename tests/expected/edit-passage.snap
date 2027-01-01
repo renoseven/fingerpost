@@ -1,0 +1,12 @@
+---
+source: tests/snapshot.rs
+---
+@edited 99 shift=-10 ## 日常使用
+@saved
+@text
+97- - 用 `less` 浏览长文件或日志时，按 `/` 向前搜索、`?` 向后搜索、`n` 与 `N` 跳转匹配项、`F` 像 `tail -f` 一样持续跟踪追加内容。
+98- 
+- 看进程用 `pstree -p`、`pgrep`、`lsof`，发信号用 `pkill`、`kill`，留在后台用 `nohup`，查端口用 `ss -tulpn`。
+100- 
+101- - 当某个挂载点或目录提示设备忙无法卸载时，用 `lsof +D` 或 `fuser` 找出仍持有文件句柄的进程。
+@section 73-200 fp=AssignEarlierRightCollRiseUnixUsageTreImplicitDegreeHoldDishCheckingSoldStoredKevCompletePrintingDelayedCompareAspectSnakeDanSold ## 日常使用

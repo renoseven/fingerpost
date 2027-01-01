@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@file 1-11 bytes=61 notes.md
+@section 1-8 bytes=41 # Alpha
+@section 9-11 bytes=20 # Gamma
+@more sections=1 blocks=0

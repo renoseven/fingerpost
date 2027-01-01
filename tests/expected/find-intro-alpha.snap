@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@pattern hits=1 alpha match=inline
+@section 1-4 # Intro
+3: alpha is here
+4- the following line

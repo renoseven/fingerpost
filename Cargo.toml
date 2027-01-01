@@ -19,6 +19,7 @@ include = [
     "/THIRD-PARTY-LICENSES.md",
 ]
 default-run = "fingerpost"
+autotests = false
 
 [[bin]]
 name = "fingerpost"
@@ -27,6 +28,10 @@ required-features = ["cli"]
 [[bin]]
 name = "fingerpost-mcp"
 required-features = ["mcp"]
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
 
 [features]
 default = ["cli", "mcp"]
@@ -79,8 +84,10 @@ version = "0.101.0"
 features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO"]
 
 [dev-dependencies]
+insta = "1.49.0"
 proptest = "1.12.0"
 pulldown-cmark = { version = "0.13.6", default-features = false }
+serde_json = "1.0.157"
 
 [lints.rust]
 # An #[expect] may name a lint that the oldest supported Clippy does not have yet.

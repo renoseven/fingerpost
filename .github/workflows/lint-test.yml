@@ -84,3 +84,5 @@ jobs:
       - name: Run tests (no default features)
         if: matrix.target == 'x86_64-unknown-linux-gnu'
         run: cargo test --locked --no-default-features
+      - name: Check for snapshot changes
+        run: git diff --exit-code -- tests/expected

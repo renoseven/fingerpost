@@ -1,0 +1,8 @@
+---
+source: tests/snapshot.rs
+---
+@file 1 bytes=10 lone-cr.txt
+@block 1 bytes=10 alpha\rbeta
+@lines 1
+@text
+alphabeta

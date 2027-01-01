@@ -1,0 +1,9 @@
+---
+source: tests/snapshot.rs
+---
+@pattern hits=1 CarSpecs match=inline
+@section 1-10 # Cars
+5- | Name | Kind |
+6- | --- | --- |
+7: | CarSpecs | sedan |
+8- | CarVector | images |

@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@lines 4-5 ## Nested part
+@text
+nested-line
+### Deeper part

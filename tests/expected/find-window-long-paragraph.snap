@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@pattern hits=1 token match=inline
+@section 1-35 # Long
+3: token
+4- line

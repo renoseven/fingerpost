@@ -1,0 +1,10 @@
+---
+source: tests/snapshot.rs
+---
+@file 1-3 bytes=20 encoding=UTF-8 undecodable.md
+@section 1-3 bytes=20 # Title
+@section 1-3 fp=LifeOutletKateMovedFebEmailFractionEnjoyAirportWorkerFaceEdge
+@text
+# Title
+
+bad � byte

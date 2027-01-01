@@ -1,0 +1,8 @@
+---
+source: tests/snapshot.rs
+---
+@lines 3-5 # Alpha
+@text
+3: alpha one stays
+4: 
+5: alpha two goes

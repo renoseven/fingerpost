@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@pattern hits=1 token match=inline
+@section 1-6 # Note
+3: The folded token sits
+4- on the second line of one paragraph.

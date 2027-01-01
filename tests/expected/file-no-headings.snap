@@ -1,0 +1,5 @@
+---
+source: tests/snapshot.rs
+---
+@file 1-3 bytes=60 no-headings.txt
+@block 1-3 bytes=60 First paragraph of the note.

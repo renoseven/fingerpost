@@ -1,0 +1,13 @@
+---
+source: tests/snapshot.rs
+---
+@section 11-18 fp=HocPsalmKevPhaseEnableMeinSaturdaySamplesOrgAbstractYearAccuracy
+@text
+## 1.1.0
+
+### Added
+- jump to a section by title
+
+### Fixed
+- empty headings crashed the outline
+

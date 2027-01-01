@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@pattern hits=1 count=2 alpha match=inline
+@section 1-8 # Refs
+5: [alpha]: https://example.com/alpha
+6- [beta]: https://example.com/beta

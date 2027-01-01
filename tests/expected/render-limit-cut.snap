@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@lines 1-9 # Alpha
+@text 1
+# Alpha
+@more text 2-9

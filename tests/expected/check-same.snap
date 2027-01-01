@@ -1,0 +1,4 @@
+---
+source: tests/snapshot.rs
+---
+@section 73-210 state=same ## 日常使用

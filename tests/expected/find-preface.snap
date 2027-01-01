@@ -1,0 +1,8 @@
+---
+source: tests/snapshot.rs
+---
+@pattern hits=2 count=3 前言 match=inline
+@section 5-361 # 终端工作手册
+9: - [前言](#前言)
+@section 30-44 ## 前言
+30: ## 前言

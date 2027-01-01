@@ -1,1 +1,2 @@
 * text=auto eol=lf
+tests/fixtures/crlf.md text eol=crlf

@@ -1,0 +1,4 @@
+---
+source: tests/snapshot.rs
+---
+@removed 16-18 shift=-3 ## 1.1.0

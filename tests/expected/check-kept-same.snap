@@ -1,0 +1,4 @@
+---
+source: tests/snapshot.rs
+---
+@section 1-6 state=same # Kept section

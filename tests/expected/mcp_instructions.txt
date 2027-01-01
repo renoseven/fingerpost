@@ -1,0 +1,6 @@
+fingerpost reads and edits long Markdown documents by section; use other tools for code or config.
+If you know words of the heading, call doc_read with them directly; use doc_find only to locate a phrase.
+Edit these documents only with doc_edit, not the host's edit tool. Copy fp= values exactly, and take old from the latest printed text.
+Looking up this server once (no tool name) returns all 3 tool schemas; do not look up each tool.
+The tools stay available for the whole session; do not look them up again in later turns or for other files.
+Arguments: doc_read{path, sections[], lines[]}; doc_find{path, section, patterns[], regex, whole}; doc_edit{path, edits[{section, old, new, all, end}]}; path is absolute.

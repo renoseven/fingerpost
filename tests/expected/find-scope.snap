@@ -1,0 +1,6 @@
+---
+source: tests/snapshot.rs
+---
+@pattern hits=1 涵盖范围 match=inline
+@section 30-44 ## 前言
+32: 涵盖范围：

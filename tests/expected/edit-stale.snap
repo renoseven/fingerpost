@@ -1,0 +1,9 @@
+---
+source: tests/snapshot.rs
+---
+@error old not found
+@lines 1-3
+@text
+# Intro
+
+revised paragraph

@@ -1,0 +1,6 @@
+---
+source: tests/snapshot.rs
+---
+@pattern hits=2 alpha match=inline
+alpha one stays
+alpha two goes

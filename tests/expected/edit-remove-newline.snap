@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@edited 125 shift=-1 ## 日常使用
+@saved
+@text
+      set -eu      trap "echo 'error: script aborted, check the command above'" ERR

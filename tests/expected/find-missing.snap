@@ -1,0 +1,5 @@
+---
+source: tests/snapshot.rs
+---
+@error pattern hits=0 日常用法 not found
+@error pattern hits=0 Bahs not found

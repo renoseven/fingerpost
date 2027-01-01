@@ -1,0 +1,11 @@
+---
+source: tests/snapshot.rs
+---
+@section 1-6 fp=SamuelStanModifiedPingTitanHiveAbleTourSkippingMajStrAir state=changed
+@text
+1: # Alpha
+2: 
+3: alpha one changed
+4: 
+5: alpha two goes
+6: 

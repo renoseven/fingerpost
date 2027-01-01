@@ -1,0 +1,9 @@
+---
+source: tests/snapshot.rs
+---
+@error old not found
+@lines 117-119 ## 日常使用
+@text
+- 定期清理过于庞大的命令历史或临时别名，避免环境变慢或旧别名遮蔽了新装的同名工具。
+
+- 要在多台设备之间同步配置文件（例如 `.bashrc` 与 `.bash_profile`），可以借助 Git 或者 `chezmoi` 这类工具。

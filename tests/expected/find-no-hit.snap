@@ -1,0 +1,4 @@
+---
+source: tests/snapshot.rs
+---
+@error pattern hits=0 zzznomatch not found

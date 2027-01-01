@@ -1,0 +1,4 @@
+---
+source: tests/snapshot.rs
+---
+@error pattern hits=0 Ctrl\- not found: literal unless regex; without the \ escapes: lines=57,77,79,83

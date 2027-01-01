@@ -1,0 +1,145 @@
+[
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Replace exact passages in one document, all or none: if any old fails to match, nothing is written and the current text is shown to copy. If you already have the exact text, edit without reading; batch edits in one call. To replace a passage of many lines, give its first line in old, its last in end, and its section's fp= in section instead of copying it whole. An fp= in section needs no check first: if its section changed, nothing is written; if it only moved, the edit applies. Text after @saved is the file as saved; do not reread (@replaced: lines only).",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "edits": {
+          "items": {
+            "additionalProperties": false,
+            "description": "Matched against the original document; must not overlap.",
+            "properties": {
+              "all": {
+                "description": "Replace every occurrence in scope instead of requiring a unique one; old and new stay on one line.",
+                "type": "boolean"
+              },
+              "end": {
+                "description": "Exact last line(s) of the passage that starts at old; needs section to be an fp=.",
+                "type": "string"
+              },
+              "new": {
+                "description": "Replacement text; empty deletes. If old kept N: or N- labels, label every line of new or none.",
+                "type": "string"
+              },
+              "old": {
+                "description": "Exact text from the latest output, unique in scope; not a line number.",
+                "type": "string"
+              },
+              "section": {
+                "description": "Edit only within this section and its subsections: heading words as in `doc_read`, or an fp= from earlier output.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "old",
+              "new"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "Absolute path.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "edits"
+      ],
+      "type": "object"
+    },
+    "name": "doc_edit"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Find patterns in one document. Hits are grouped by the smallest section: N: marks a hit, N- nearby text. hits=0 means no match in scope.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Absolute path.",
+          "type": "string"
+        },
+        "patterns": {
+          "items": {
+            "description": "Case-sensitive literal unless regex is true.",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "regex": {
+          "description": "Treat all patterns as regular expressions.",
+          "type": "boolean"
+        },
+        "section": {
+          "description": "Search only this section and its subsections: heading words as in `doc_read`, or an fp= from earlier output.",
+          "type": "string"
+        },
+        "whole": {
+          "description": "Also print the whole smallest section of each hit, as reading its heading would, within the output limit.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "patterns"
+      ],
+      "type": "object"
+    },
+    "name": "doc_find"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Read sections by heading, line ranges, or both, all in one call; omit all targets for the outline. Put fp= values from earlier output in sections to check them: state=same, or state=moved (only its lines shifted), means the text you have is unchanged, so it is not printed and needs no reread; state=changed prints it with a new fp=.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "lines": {
+          "items": {
+            "description": "A [start, end] pair of line numbers, both included, such as [77, 205]; one line is [77, 77].",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "Absolute path.",
+          "type": "string"
+        },
+        "sections": {
+          "items": {
+            "description": "Heading words, or an fp= from earlier output to check its section. Leading # marks pick a level; A > B selects B under A.",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "doc_read"
+  }
+]

@@ -1,0 +1,8 @@
+---
+source: tests/snapshot.rs
+---
+@section 1-6
+@text 1-2
+# Own body
+kept-line
+@more section 3-6 bytes=55 ## Nested part

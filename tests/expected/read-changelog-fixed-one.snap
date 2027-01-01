@@ -1,0 +1,4 @@
+---
+source: tests/snapshot.rs
+---
+@section 16-18 state=same ## 1.1.0 > ### Fixed

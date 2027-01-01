@@ -1,0 +1,33 @@
+---
+source: tests/snapshot.rs
+---
+@section 73-210 fp=StartingMutationCaptainTotalCoachPacificUsageSoulEvenStylesEnhancedPodsJawThemesBudBritDebtExpiredTurningFoxMoodWarnIdeSections state=changed ## 日常使用
+@block 109-133 state=changed
+@text
+107- - 用 `ss -tulpn` 查看当前正在监听的 TCP 和 UDP 端口，以及背后对应的进程编号与程序名。
+- 用 `lsof` 检查正在占用的套接字与打开的文件句柄。
+
+- 当某个挂载点或目录提示设备忙无法卸载时，用 `lsof +D` 或 `fuser` 找出仍持有文件句柄的进程。
+
+- 把常用的安全别名、提示符样式和辅助函数整理进 `~/.bashrc`，并在 `~/.bash_profile` 中按需加载，让登录和非登录会话保持一致体验。
+
+- 不要把机密令牌或私钥直接写进共享的 shell 启动脚本，可以把它们放在权限设为 `600` 的独立文件里按需读取。
+
+- 定期清理过于庞大的命令历史或临时别名，避免环境变慢或旧别名遮蔽了新装的同名工具。
+
+- 要在多台设备之间同步配置文件（例如 `.bashrc` 与 `.bash_profile`），可以借助 Git 或者 `chezmoi` 这类工具。
+
+- 处理包含空格、换行或特殊符号的变量和文件名时务必加上双引号，例如 `"$path"`，避免分词和通配展开把一个参数拆成多段。
+
+- 在 Bash 脚本中，使用 `set -x` 跟踪展开后的命令，开启 `set -e` 与 `set -u` 及时暴露失败和未定义变量，再配合 `set -o pipefail` 捕获管道里的非零状态，并用 `trap` 在退出时输出排查提示：
+```bash
+      set -euo pipefail
+      trap "echo 'error: script aborted, check the command above'" ERR
+```
+
+- 编写需要清理临时目录的脚本时，用 `mktemp -d` 创建唯一目录，并在脚本开头通过 `trap 'rm -rf "$tmp"' EXIT` 确保异常退出时也能回收资源。
+
+- 在 Bash 函数里声明局部变量时一律加上 `local`，防止无意间改写外层同名变量，导致难以察觉的状态污染。
+
+- 判断条件优先使用 Bash 的 `[[ ... ]]` 语法，它在空变量处理、通配符匹配与正则表达式判断上比传统 `[ ... ]` 更安全直观。
+135- - 需要临时进入另一个目录执行一条命令时，可以用子 shell `(cd build && make check)`，退出括号后当前目录会自动保持原状。

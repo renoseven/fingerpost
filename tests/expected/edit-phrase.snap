@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@edited 123 shift=0 ## 日常使用
+@saved
+@text
+- 在 Bash 脚本中，使用 `set -x` 打印展开后的命令，开启 `set -e` 与 `set -u` 及时暴露失败和未定义变量，再配合 `set -o pipefail` 捕获管道里的非零状态，并用 `trap` 在退出时输出排查提示：

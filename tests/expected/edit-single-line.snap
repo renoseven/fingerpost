@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@edited 4 shift=0 # Note
+@saved
+@text
+swapped

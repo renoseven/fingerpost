@@ -1,0 +1,7 @@
+---
+source: tests/snapshot.rs
+---
+@edited 3 shift=0 # Alpha
+@saved
+@text
+alpha uno
