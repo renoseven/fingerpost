@@ -6,7 +6,7 @@
 
 **Read and edit long Markdown documents by section.**<br>A CLI and MCP server for coding assistants.
 
-[![Rust 1.89+](https://img.shields.io/badge/rustc-1.89%2B-orange.svg?logo=rust)](#installation) [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+[![Crates.io](https://img.shields.io/crates/v/fingerpost.svg)](https://crates.io/crates/fingerpost) [![Docs.rs](https://docs.rs/fingerpost/badge.svg)](https://docs.rs/fingerpost) [![Rust 1.89+](https://img.shields.io/badge/rustc-1.89%2B-orange.svg?logo=rust)](#installation) [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
 **English** · [简体中文](docs/zh-CN/README.md)
 
