@@ -1,0 +1,29 @@
+# Config for `cargo about generate` (cargo-about 0.9.3).
+# This list sets the preference order for THIRD-PARTY-LICENSES.md.
+# For example, `MIT OR Apache-2.0` is recorded as MIT. The license audit
+# uses the separate allowlist in `deny.toml`.
+#
+# cargo about generate --all-features --locked --fail --threshold 0.9 -o THIRD-PARTY-LICENSES.md about.hbs
+
+accepted = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "aarch64-apple-darwin",
+]
+
+ignore-dev-dependencies = true
+
+private = { ignore = true }

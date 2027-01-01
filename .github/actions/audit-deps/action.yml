@@ -1,0 +1,18 @@
+name: Audit dependencies
+description: Check dependency policy and compare the generated license notices with Git.
+
+runs:
+  using: composite
+  steps:
+    - name: Install audit tools
+      uses: taiki-e/install-action@v2
+      with:
+        tool: cargo-deny@0.22.3,cargo-about@0.9.3
+    - name: Check dependency policy
+      shell: bash
+      run: cargo deny check
+    - name: Verify license notices
+      shell: bash
+      run: |
+        cargo about generate --all-features --locked --fail --threshold 0.9 -o THIRD-PARTY-LICENSES.md about.hbs
+        git diff --exit-code -- THIRD-PARTY-LICENSES.md
